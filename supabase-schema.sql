@@ -17,12 +17,18 @@ alter table public.udhaar enable row level security;
 alter table public.staff enable row level security;
 alter table public.orders enable row level security;
 alter table public.cash_bank_settings enable row level security;
-grant select,insert,update on public.sales,public.expenses to authenticated;
+grant select,insert,update,delete on public.sales,public.expenses to authenticated;
 do $$ begin
   create policy "authenticated update sales" on public.sales for update to authenticated using (true) with check (true);
 exception when duplicate_object then null; end $$;
 do $$ begin
   create policy "authenticated update expenses" on public.expenses for update to authenticated using (true) with check (true);
+exception when duplicate_object then null; end $$;
+do $$ begin
+  create policy "authenticated delete sales" on public.sales for delete to authenticated using (true);
+exception when duplicate_object then null; end $$;
+do $$ begin
+  create policy "authenticated delete expenses" on public.expenses for delete to authenticated using (true);
 exception when duplicate_object then null; end $$;
 grant select,insert,update on public.udhaar to authenticated;
 grant select,insert on public.staff to authenticated;
