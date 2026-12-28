@@ -7,10 +7,10 @@ create table if not exists public.orders (
 alter table public.sales add column if not exists payment_method text;
 alter table public.expenses add column if not exists payment_method text;
 create table if not exists public.cash_bank_settings (
-  id integer primary key check (id=1), opening_cash numeric not null default 0,
-  opening_bank numeric not null default 0, updated_by text, updated_at timestamptz not null default now()
+  id integer primary key check (id=1), opening_cash numeric not null default 500,
+  opening_bank numeric not null default 47000, updated_by text, updated_at timestamptz not null default now()
 );
-insert into public.cash_bank_settings (id,opening_cash,opening_bank) values (1,0,0) on conflict (id) do nothing;
+insert into public.cash_bank_settings (id,opening_cash,opening_bank) values (1,500,47000) on conflict (id) do nothing;
 alter table public.sales enable row level security;
 alter table public.expenses enable row level security;
 alter table public.udhaar enable row level security;
@@ -34,3 +34,6 @@ grant select,insert,update on public.udhaar to authenticated;
 grant select,insert on public.staff to authenticated;
 grant select,insert,update on public.orders to authenticated;
 grant select,update on public.cash_bank_settings to authenticated;
+do $$ begin
+  create policy "authenticated read cash bank settings" on public.cash_bank_settings for select to authenticated using (true);
+exception when duplicate_object then null; end $$;
